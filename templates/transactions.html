@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>All Transactions</h2>
+    <p>View all book issues and returns in the system</p>
+    
+    {% if transactions %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Book Title</th>
+                    <th>Author</th>
+                    <th>Member Name</th>
+                    <th>Issue Date</th>
+                    <th>Return Date</th>
+                    <th>Returned Date</th>
+                    <th>Status</th>
+                    <th>Fine Amount</th>
+                    <th>Fine Paid</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.id }}</td>
+                    <td>{{ transaction.title }}</td>
+                    <td>{{ transaction.author }}</td>
+                    <td>{{ transaction.member_name }}</td>
+                    <td>{{ transaction.issue_date }}</td>
+                    <td>{{ transaction.return_date }}</td>
+                    <td>
+                        {% if transaction.returned_date %}
+                            {{ transaction.returned_date }}
+                        {% else %}
+                            <span class="status-pending">Not Returned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if transaction.returned_date %}
+                            <span class="status-completed">Returned</span>
+                        {% else %}
+                            <span class="status-pending">Issued</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if transaction.fine_amount and transaction.fine_amount > 0 %}
+                            ${{ "%.2f"|format(transaction.fine_amount) }}
+                        {% else %}
+                            $0.00
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if transaction.fine_paid %}
+                            <span class="status-completed">Paid</span>
+                        {% else %}
+                            {% if transaction.fine_amount and transaction.fine_amount > 0 %}
+                                <span class="status-pending">Unpaid</span>
+                            {% else %}
+                                <span class="status-completed">N/A</span>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                    <td>{{ transaction.remarks or 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="no-data">
+        <p>No transactions found in the system.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.table-container {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.data-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+.data-table tr:hover {
+    background-color: #f5f5f5;
+}
+
+.status-completed {
+    color: #28a745;
+    font-weight: 600;
+}
+
+.status-pending {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+.no-data {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.no-data p {
+    color: #666;
+    font-size: 16px;
+}
+</style>
+{% endblock %}
